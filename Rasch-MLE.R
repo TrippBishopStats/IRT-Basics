@@ -80,7 +80,8 @@ person_estimate(x, deltas)
 
 deltas <- c(-1.9,-0.6,-0.25,0.3,0.45)
 deltas <- rep(deltas, times=10)
-person_thetas <- rnorm(10)
+set.seed(23)
+person_thetas <- rnorm(10) |> round(2)
 
 generate_person_responses <- (function(theta, d, a=1) {
   p <- (1+exp(-a*(theta - d)))^(-1)
@@ -90,5 +91,9 @@ generate_person_responses <- (function(theta, d, a=1) {
 item_responses <- generate_person_responses(person_thetas, deltas)
   
 apply(item_responses, MARGIN=2, sum)
-apply(item_responses, MARGIN=2, FUN=person_estimate, d=deltas, a=1) |> unlist() |> matrix(ncol=4, byrow=TRUE)
+estimated_thetas <- apply(item_responses, MARGIN=2, FUN=person_estimate, d=deltas, a=1) |> unlist() |> matrix(ncol=4, byrow=TRUE)
 
+# how many of the true values are in the 95% CI? 
+ifelse(person_thetas > estimated_thetas[,3] & person_thetas < estimated_thetas[,4], TRUE, FALSE) |> mean()
+
+# 100%, not bad haha.
